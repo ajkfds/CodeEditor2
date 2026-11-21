@@ -10,7 +10,7 @@ using System.Reactive;
 
 namespace CodeEditor2.CodeEditor
 {
-    public class CodeDocument : IDisposable, ICodeDocument
+    public class CodeDocument : IDisposable, ICodeDocument, SystemVerilogCore.Documents.IVerilogTextDocument
     {
         public CodeDocument()
         {
@@ -389,6 +389,20 @@ namespace CodeEditor2.CodeEditor
             }
             return textDocument.GetCharAt(index);
         }
+        /// <summary>
+        /// Records a colour span for the SystemVerilog parser.
+        ///
+        /// <para>
+        /// Part of <see cref="SystemVerilogCore.Documents.IVerilogTextDocument"/>:
+        /// the parser paints tokens by palette index without knowing about
+        /// Avalonia, so this forwards straight to <see cref="TextColors"/>.
+        /// </para>
+        /// </summary>
+        void SystemVerilogCore.Documents.IVerilogTextDocument.SetColorAt(int index, byte colorIndex, int length)
+        {
+            TextColors.SetColorAt(index, colorIndex, length);
+        }
+
         public char GetCharAt(int index)
         {
             docLock.EnterReadLock();

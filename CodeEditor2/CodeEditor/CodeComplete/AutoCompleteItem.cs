@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace CodeEditor2.CodeEditor.CodeComplete
 {
-    public class AutocompleteItem : PopupMenu.ToolItem
+    public class AutocompleteItem : PopupMenu.ToolItem, SystemVerilogCore.Documents.IVerilogAutocompleteItem
     {
         public AutocompleteItem(string text, byte colorIndex, Color color) : base(text)
         {
@@ -22,6 +22,17 @@ namespace CodeEditor2.CodeEditor.CodeComplete
             Color = color;
             this.svgPath = svgPath;
         }
+
+        // ---- IVerilogAutocompleteItem -------------------------------------
+        // The SystemVerilog parser produces candidates as this UI-free shape so
+        // it does not have to reference this assembly. These members just
+        // expose the fields the constructors above already fill.
+
+        string SystemVerilogCore.Documents.IVerilogAutocompleteItem.Label => Text;
+
+        byte SystemVerilogCore.Documents.IVerilogAutocompleteItem.ColorIndex => colorIndex;
+
+        string? SystemVerilogCore.Documents.IVerilogAutocompleteItem.IconPath => svgPath;
 
         public void Clean()
         {

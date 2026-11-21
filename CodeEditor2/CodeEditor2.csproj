@@ -67,5 +67,14 @@
     <ProjectReference Include="..\..\AjkAvaloniaLibs\AjkAvaloniaLibs\AjkAvaloniaLibs.csproj" />
     <ProjectReference Include="..\..\AvaloniaEdit\src\AvaloniaEdit\AvaloniaEdit.csproj" />
     <ProjectReference Include="..\..\CodeEditor2Plugin\CodeEditor2Plugin\CodeEditor2Plugin\CodeEditor2Plugin.csproj" />
+    <!-- UI-free parser contracts (IVerilogTextDocument / IVerilogAutocompleteItem /
+         IVerilogPopupItem). The editor implements them so the SystemVerilog
+         parser can be compiled without a reference back to this assembly.
+
+         Direction matters: SystemVerilogCore has no package references, so this
+         adds no dependency to the editor's graph. The reverse reference (editor
+         <- SystemVerilogCore) must never be added, or the parser could no
+         longer be hosted without Avalonia. -->
+    <ProjectReference Include="..\..\SystemVerilogCore\SystemVerilogCore.csproj" />
   </ItemGroup>
 </Project>
