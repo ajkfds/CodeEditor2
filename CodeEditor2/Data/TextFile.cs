@@ -383,7 +383,7 @@ namespace CodeEditor2.Data
 
             if (Controller.NavigatePanel.GetSelectedFile() == this)
             {
-                Controller.NavigatePanel.SelectNodePost(Project.NavigatePanelNode);
+                Controller.NavigatePanel.SelectNodePost(NavigateNodeFactory.GetNode(Project));
             }
 
             if (Parent != null)
@@ -727,10 +727,7 @@ namespace CodeEditor2.Data
             }
         }
 
-        protected override NavigatePanelNode CreateNode()
-        {
-            return new TextFileNode(this);
-        }
+
 
         /// <summary>
         /// Updates the text file asynchronously.
@@ -743,7 +740,9 @@ namespace CodeEditor2.Data
 
             Dispatcher.UIThread.Post(() =>
             {
-                NavigatePanelNode?.UpdateVisual();
+                // Announce instead of repainting our own UI node (see
+                // Item.PresentationChanged).
+                NotifyPresentationChanged();
                 if (CodeEditor2.Controller.NavigatePanel.GetSelectedFile() == this)
                 {
                     CodeEditor2.Controller.CodeEditor.PostRefresh();
@@ -876,11 +875,20 @@ namespace CodeEditor2.Data
             await parseHierarchyAsync(this, parsedIds, action);
             await UpdateAsync();
 
-            if (NavigatePanelNode != null)
-            {
-                await NavigatePanelNode.HierarchicalVisibleUpdateAsync();
-            }
+            // Refresh the visible hierarchy. This used to walk our own UI node
+            // tree directly; it is now a host hook so the data layer does not
+            // depend on NavigatePanel. The editor registers a handler that
+            // walks its nodes; the language server leaves it null (its tree is
+            // fetched lazily per expand).
+            HierarchicalRefreshRequested?.Invoke(this);
         }
+
+        /// <summary>
+        /// Raised when the visible hierarchy under this file must be refreshed
+        /// (after a hierarchy parse). The editor's NavigatePanel subscribes and
+        /// walks its nodes on the UI thread; the language server leaves it null.
+        /// </summary>
+        public event Action<ITextFile>? HierarchicalRefreshRequested;
 
         protected readonly SemaphoreSlim itemUpdateSemaphore = new SemaphoreSlim(1, 1);
         private async Task parseHierarchyAsync(Data.Item item, List<string> parsedIds, Action<ITextFile> action)

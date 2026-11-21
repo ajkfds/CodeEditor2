@@ -96,11 +96,6 @@ namespace CodeEditor2.Data
 
         public static Action<File>? FileCreated;
 
-        protected override NavigatePanelNode CreateNode()
-        {
-            return new FileNode(this);
-        }
-
 
         public override async Task UpdateAsync()
         {

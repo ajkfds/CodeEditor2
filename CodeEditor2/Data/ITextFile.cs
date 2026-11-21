@@ -39,7 +39,11 @@ namespace CodeEditor2.Data
         void PostParse();
 //        void PostUIUpdate();
 
-        NavigatePanel.NavigatePanelNode NavigatePanelNode { get; }
+        // NOTE: NavigatePanelNode used to be part of this interface, which made
+        // every file implementation depend on Avalonia. The item-to-node
+        // mapping now lives in the UI layer
+        // (CodeEditor2.NavigatePanel.NavigateNodeFactory), so the language
+        // server can implement ITextFile-free file models.
         DocumentParser? CreateDocumentParser(DocumentParser.ParseModeEnum parseMode, System.Threading.CancellationToken? token);
 
 

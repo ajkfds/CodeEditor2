@@ -132,11 +132,12 @@ namespace CodeEditor2.NavigatePanel
 
             foreach (Item item in folder.Items)
             {
-                if (removeNodes.Contains(item.NavigatePanelNode))
+                NavigatePanelNode itemNode = NavigateNodeFactory.GetNode(item);
+                if (removeNodes.Contains(itemNode))
                 {
-                    removeNodes.Remove(item.NavigatePanelNode);
+                    removeNodes.Remove(itemNode);
                 }
-                if (Nodes.Contains(item.NavigatePanelNode))
+                if (Nodes.Contains(itemNode))
                 {
                     addItems.Remove(item);
                 }
@@ -150,7 +151,7 @@ namespace CodeEditor2.NavigatePanel
             foreach (Item item in addItems)
             {
                 if (item == null) continue;
-                Nodes.Add(item.NavigatePanelNode);
+                Nodes.Add(NavigateNodeFactory.GetNode(item));
             }
 
         }

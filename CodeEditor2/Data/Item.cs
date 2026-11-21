@@ -626,51 +626,16 @@ namespace CodeEditor2.Data
             PresentationChanged?.Invoke(this);
         }
 
-        // このData.Itemに該当するNavigatePanelのノードを保持
-        private NavigatePanel.NavigatePanelNode? node = null;
-        public virtual NavigatePanel.NavigatePanelNode NavigatePanelNode
-        {
-            get
-            {
-                if (node == null)
-                {
-                    Dispatcher.UIThread.Invoke(() =>
-                    {
-                        // すでに他で生成されていないか再チェック（ダブルチェック）
-                        if (node == null)
-                        {
-                            node = CreateNode();
-                        }
-                    });
-                }
-                if (node == null) throw new Exception();
-                return node;
-            }
-            protected set
-            {
-                itemLock.EnterWriteLock();
-                try
-                {
-                    node = value;
-                }
-                finally
-                {
-                    itemLock.ExitWriteLock();
-                }
-            }
-        }
-
-        /// <summary>
-        /// create navigate panel node for this item
-        /// overrride this method to extend custom navigate node
-        /// </summary>
-        /// <returns></returns>
-        protected virtual NavigatePanel.NavigatePanelNode CreateNode()
-        {
-            // should set nodeRef
-            if(System.Diagnostics.Debugger.IsAttached) System.Diagnostics.Debugger.Break();
-            return NavigatePanelNode;
-        }
+        // NOTE: the item-to-navigate-node mapping used to live here
+        // (NavigatePanelNode / CreateNode). It forced this data type to
+        // reference Avalonia and to marshal onto the UI thread with
+        // Dispatcher.UIThread.Invoke, which is why the SystemVerilog parser
+        // could not be hosted without the editor.
+        //
+        // The mapping now lives in the UI layer:
+        // CodeEditor2.NavigatePanel.NavigateNodeFactory.GetNode(item). The
+        // language server never needs it; it reacts to PresentationChanged and
+        // tells the client to re-fetch the tree.
 
         /// <summary>
         /// Create document parser for this item

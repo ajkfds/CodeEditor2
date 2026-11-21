@@ -270,9 +270,5 @@ namespace CodeEditor2.Data
         }
 
 
-        protected override NavigatePanelNode CreateNode()
-        {
-            return new FolderNode(this);
-        }
     }
 }

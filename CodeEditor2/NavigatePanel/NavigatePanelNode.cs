@@ -34,7 +34,29 @@ namespace CodeEditor2.NavigatePanel
             // and repainting is this node's job (that is why Item no longer
             // holds a Dispatcher.UIThread.Invoke).
             item.PresentationChanged += OnItemPresentationChanged;
+            // Hierarchy refresh after a hierarchy parse is a host hook too: the
+            // data layer no longer walks this node tree itself.
+            if (item is Data.TextFile textFile)
+            {
+                textFile.HierarchicalRefreshRequested += OnHierarchicalRefreshRequested;
+            }
             if (NavigatePanelNodeCreated != null) NavigatePanelNodeCreated(this);
+        }
+
+        /// <summary>
+        /// Handles <see cref="Data.TextFile.HierarchicalRefreshRequested"/>:
+        /// refreshes the visible part of the node tree on the UI thread.
+        /// </summary>
+        private void OnHierarchicalRefreshRequested(Data.ITextFile file)
+        {
+            if (Dispatcher.UIThread.CheckAccess())
+            {
+                _ = HierarchicalVisibleUpdateAsync();
+            }
+            else
+            {
+                Dispatcher.UIThread.Post(() => _ = HierarchicalVisibleUpdateAsync());
+            }
         }
 
         /// <summary>
@@ -108,7 +130,14 @@ namespace CodeEditor2.NavigatePanel
             // Detach from the data layer so a long-lived Item does not keep a
             // discarded node alive through the event list.
             Item? item = Item;
-            if (item != null) item.PresentationChanged -= OnItemPresentationChanged;
+            if (item != null)
+            {
+                item.PresentationChanged -= OnItemPresentationChanged;
+                if (item is Data.TextFile textFile)
+                {
+                    textFile.HierarchicalRefreshRequested -= OnHierarchicalRefreshRequested;
+                }
+            }
         }
 
         /// <summary>

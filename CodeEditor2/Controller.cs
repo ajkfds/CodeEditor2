@@ -248,7 +248,8 @@ namespace CodeEditor2
             Data.File? currentFile = NavigatePanel.GetSelectedFile();
             if (file != currentFile)
             {
-                NavigatePanelNode node = file.NavigatePanelNode;
+                NavigatePanelNode node =
+                    CodeEditor2.NavigatePanel.NavigateNodeFactory.GetNode((Data.Item)file);
                 NavigatePanel.SelectNodePost(node);
             }
             CodeEditor.SetSelection(textReference.StartIndex, textReference.StartIndex + textReference.Length);
