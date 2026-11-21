@@ -29,7 +29,29 @@ namespace CodeEditor2.NavigatePanel
         public NavigatePanelNode(Item item)
         {
             itemRef = new WeakReference<Item>(item);
+            // Subscribe to the data layer's change notification. The data layer
+            // only announces "this item changed"; marshalling to the UI thread
+            // and repainting is this node's job (that is why Item no longer
+            // holds a Dispatcher.UIThread.Invoke).
+            item.PresentationChanged += OnItemPresentationChanged;
             if (NavigatePanelNodeCreated != null) NavigatePanelNodeCreated(this);
+        }
+
+        /// <summary>
+        /// Handles <see cref="Item.PresentationChanged"/>: repaints this node on
+        /// the UI thread. Uses Post (not Invoke) so a background parse thread is
+        /// never blocked on the UI thread.
+        /// </summary>
+        private void OnItemPresentationChanged(Item item)
+        {
+            if (Dispatcher.UIThread.CheckAccess())
+            {
+                UpdateVisual();
+            }
+            else
+            {
+                Dispatcher.UIThread.Post(UpdateVisual);
+            }
         }
 
 
@@ -83,7 +105,10 @@ namespace CodeEditor2.NavigatePanel
 
         public virtual void Dispose()
         {
-
+            // Detach from the data layer so a long-lived Item does not keep a
+            // discarded node alive through the event list.
+            Item? item = Item;
+            if (item != null) item.PresentationChanged -= OnItemPresentationChanged;
         }
 
         /// <summary>

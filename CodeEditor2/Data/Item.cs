@@ -341,7 +341,10 @@ namespace CodeEditor2.Data
             if (Parent != null)
             {
                 Parent.Items.TryRemove(Name);
-                Parent.NavigatePanelNode.UpdateVisual();
+                // Announce the change instead of reaching into the parent's UI
+                // node: the subscriber (NavigatePanel in the editor, LspHandler
+                // in the language server) decides how to surface it.
+                Parent.NotifyPresentationChanged();
             }
         }
 
@@ -589,6 +592,38 @@ namespace CodeEditor2.Data
         public void CustomizeEditorContextMenu(ContextMenu contextMenu)
         {
             CustomizeItemEditorContextMenu?.Invoke(contextMenu);
+        }
+
+        /// <summary>
+        /// Raised when the item's presentation data changed (parse result,
+        /// error/warning counts, dirty flag, ...).
+        ///
+        /// <para>
+        /// The data layer only announces the change; <b>how</b> it reaches the
+        /// user is the subscriber's job. The desktop editor subscribes from
+        /// <c>NavigatePanel</c> and marshals to the UI thread itself
+        /// (<c>Dispatcher.UIThread.Post</c>), while the language server
+        /// subscribes from <c>LspHandler</c> and pushes
+        /// <c>rtl/hierarchyInvalidated</c> to the client. Neither host is
+        /// referenced from here.
+        /// </para>
+        ///
+        /// <para>
+        /// This replaces the previous "reach into the UI node and repaint it"
+        /// pattern (<c>NavigatePanelNode.UpdateVisual()</c>), which made the
+        /// data layer depend on Avalonia.
+        /// </para>
+        /// </summary>
+        public event Action<Item>? PresentationChanged;
+
+        /// <summary>
+        /// Notifies subscribers that this item's presentation changed. Safe to
+        /// call from any thread: subscribers are responsible for their own
+        /// marshalling.
+        /// </summary>
+        public void NotifyPresentationChanged()
+        {
+            PresentationChanged?.Invoke(this);
         }
 
         // このData.Itemに該当するNavigatePanelのノードを保持

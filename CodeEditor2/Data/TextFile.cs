@@ -389,7 +389,9 @@ namespace CodeEditor2.Data
             if (Parent != null)
             {
                 Parent.Items.TryRemove(Name);
-                Parent.NavigatePanelNode.UpdateVisual();
+                // Announce rather than repaint the parent's UI node (see
+                // Item.PresentationChanged).
+                Parent.NotifyPresentationChanged();
             }
         }
 
@@ -458,7 +460,9 @@ namespace CodeEditor2.Data
                 );
                 if(CodeDocument != null) CodeDocument.Clean();
 
-                NavigatePanelNode.UpdateVisual();
+                // Announce the save (dirty badge clears, ...) instead of
+                // repainting our own UI node from the data layer.
+                NotifyPresentationChanged();
 
                 if(!failed)
                 {
@@ -680,7 +684,9 @@ namespace CodeEditor2.Data
                 Controller.CodeEditor.PostRefresh();
             }
 
-            NavigatePanelNode?.PostUpdate();
+            // Announce the change; NavigatePanel (editor) / LspHandler (server)
+            // decide how to refresh.
+            NotifyPresentationChanged();
 
             return Task.CompletedTask;
         }
