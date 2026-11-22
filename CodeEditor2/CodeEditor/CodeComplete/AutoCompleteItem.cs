@@ -34,6 +34,27 @@ namespace CodeEditor2.CodeEditor.CodeComplete
 
         string? SystemVerilogCore.Documents.IVerilogAutocompleteItem.IconPath => svgPath;
 
+        /// <summary>
+        /// Kind of candidate. This base type has no notion of kinds (it is also
+        /// used for plain tool-menu rows), so the default is
+        /// <see cref="SystemVerilogAutocompleteItemKind.Unknown"/>; the parser's
+        /// own <c>Data.VerilogCommon.AutoCompleteItem</c> overrides it with the
+        /// category it was built for.
+        /// </summary>
+        SystemVerilogCore.Documents.SystemVerilogAutocompleteItemKind
+            SystemVerilogCore.Documents.IVerilogAutocompleteItem.Kind => Kind;
+
+        /// <summary>
+        /// Kind of candidate, as the parser-facing contract. This base type has
+        /// no notion of kinds (it is also used for plain tool-menu rows), so the
+        /// default is <see cref="SystemVerilogAutocompleteItemKind.Unknown"/>.
+        /// The parser's own candidate type overrides it with the category it was
+        /// built for; the interface implementation above forwards to this member
+        /// so the override is seen through the contract.
+        /// </summary>
+        public virtual SystemVerilogCore.Documents.SystemVerilogAutocompleteItemKind Kind =>
+            SystemVerilogCore.Documents.SystemVerilogAutocompleteItemKind.Unknown;
+
         public void Clean()
         {
         }
