@@ -424,6 +424,25 @@ namespace CodeEditor2.CodeEditor
                     : new TextFileDocumentFile(TextFile);
 
         /// <summary>
+        /// Zero-based line containing <paramref name="index"/>.
+        ///
+        /// <para>
+        /// The parser contract is 0-based (LSP convention), while
+        /// <see cref="GetLineAt"/> is 1-based because it returns AvaloniaEdit's
+        /// <c>LineNumber</c>. The conversion lives here so every consumer of the
+        /// contract gets one consistent convention.
+        /// </para>
+        /// </summary>
+        int SystemVerilogCore.Documents.IVerilogTextDocument.GetLineAt(int index) =>
+            GetLineAt(index) - 1;
+
+        /// <summary>
+        /// Start offset of the zero-based <paramref name="line"/>.
+        /// </summary>
+        int SystemVerilogCore.Documents.IVerilogTextDocument.GetLineStartIndex(int line) =>
+            GetLineStartIndex(line + 1);
+
+        /// <summary>
         /// Adapts a <see cref="Data.TextFile"/> to the parser-facing
         /// <see cref="SystemVerilogCore.Documents.IVerilogDocumentFile"/> view.
         ///
