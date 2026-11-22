@@ -2,6 +2,8 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using CodeEditor2.CodeEditor;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using Avalonia.Input;
@@ -71,6 +73,15 @@ namespace CodeEditor2.Views
                 return;
             }
 
+            // A plugin's parse result carries its own message list (the parser
+            // no longer derives from the editor's ParsedDocument), so ask the
+            // document for its messages instead of reading
+            // ParsedDocument.Messages directly.
+            IEnumerable<object> messages = parsedDocument switch
+            {
+                IParsedDocumentMessagesProvider provider => provider.Messages,
+                _ => parsedDocument.Messages,
+            };
 
             lock (Items)
             {
@@ -78,9 +89,14 @@ namespace CodeEditor2.Views
 
                 if (parsedDocument != null)
                 {
-                    foreach (CodeEditor.ParsedDocument.Message message in parsedDocument.Messages.ToList())
+                    foreach (object message in messages.ToList())
                     {
-                        Items.Add(message.CreateMessageNode().ListBoxItem());
+                        // The message-pane row is built by a plugin hook.
+                        // MessageNodeFactory returns null when no plugin claims
+                        // the message, in which case the row is skipped.
+                        MessageView.MessageNode? node = MessageNodeFactory.Create(message);
+                        if (node == null) continue;
+                        Items.Add(node.ListBoxItem());
                     }
                 }
             }
