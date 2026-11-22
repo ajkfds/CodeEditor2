@@ -22,8 +22,11 @@ namespace CodeEditor2.Data
     /// <summary>
     /// Represents a text file in the project with code editing and parsing capabilities.
     /// </summary>
-    public class TextFile : File, ITextFile
+    public class TextFile : File, ITextFile, SystemVerilogCore.Projects.IVerilogItem
     {
+        // IVerilogItem is the parser-facing view of a tree item: name +
+        // relative path. Both already exist on Item, so nothing to add.
+
         /// <summary>
         /// Lock for thread-safe access to TextFile properties
         /// </summary>

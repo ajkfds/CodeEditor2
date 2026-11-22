@@ -18,7 +18,7 @@ namespace CodeEditor2.Data
     /// It is associated with a specific folder and treats the files/folders under that folder as project items. 
     /// It maintains the setup for each project and has the functionality to save the project's setup to a JSON file.
     /// </summary>
-    public class Project : Folder
+    public class Project : Folder, SystemVerilogCore.Projects.IVerilogProject
     {
         [SetsRequiredMembers]
         protected Project(string name, string rootPath, string relativePath) : base()
@@ -33,6 +33,63 @@ namespace CodeEditor2.Data
         }
 
         public Dictionary<string, ProjectProperty> ProjectProperties = new Dictionary<string, ProjectProperty>();
+
+        // ---- SystemVerilogCore.Projects.IVerilogProject -------------------
+        // The parser works against this UI-free view of a project so it does
+        // not have to reference this assembly. A project is "the root of an
+        // item tree plus its settings" from the parser's point of view.
+
+        /// <summary>
+        /// The project's parser settings, or null when the parser plugin has not
+        /// registered any for this project.
+        ///
+        /// <para>
+        /// Resolved by asking each registered property whether it is the parser
+        /// settings, rather than by looking up the plugin's id: this assembly
+        /// must not reference the plugin (the dependency runs the other way).
+        /// </para>
+        /// </summary>
+        SystemVerilogCore.Projects.IVerilogProjectSettings?
+            SystemVerilogCore.Projects.IVerilogProject.Settings
+        {
+            get
+            {
+                foreach (ProjectProperty property in ProjectProperties.Values)
+                {
+                    if (property is SystemVerilogCore.Projects.IVerilogProjectSettings settings)
+                    {
+                        return settings;
+                    }
+                }
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// The root of this project's item tree.
+        /// </summary>
+        SystemVerilogCore.Projects.IVerilogItemTree
+            SystemVerilogCore.Projects.IVerilogProject.Items => ProjectItemTreeInstance;
+
+        private ProjectItemTree? projectItemTree;
+
+        /// <summary>
+        /// Resolves a project by name for <c>// @project &lt;name&gt;</c>
+        /// references. Looks in the editor's process-wide project registry.
+        /// </summary>
+        SystemVerilogCore.Projects.IVerilogProject?
+            SystemVerilogCore.Projects.IVerilogProject.ResolveProject(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            return Global.Projects.TryGetValue(name, out Project? found) ? found : null;
+        }
+
+        /// <summary>
+        /// Adapts this project's item tree to the parser-facing search
+        /// surface. Created on first use.
+        /// </summary>
+        private SystemVerilogCore.Projects.IVerilogItemTree ProjectItemTreeInstance =>
+            projectItemTree ??= new ProjectItemTree(this);
         /// <summary>
         /// Root folder the project's relative paths are resolved against.
         /// </summary>
