@@ -403,6 +403,54 @@ namespace CodeEditor2.CodeEditor
             TextColors.SetColorAt(index, colorIndex, length);
         }
 
+        /// <summary>
+        /// Records a diagnostic mark for the parser
+        /// (<see cref="SystemVerilogCore.Documents.IVerilogTextDocument"/>).
+        /// Forwards to <see cref="Marks"/>.
+        /// </summary>
+        void SystemVerilogCore.Documents.IVerilogTextDocument.SetMarkAt(int index, int length, byte markIndex)
+        {
+            Marks.SetMarkAt(index, length, markIndex);
+        }
+
+        /// <summary>
+        /// The file this document belongs to, as the parser sees it
+        /// (<see cref="SystemVerilogCore.Documents.IVerilogTextDocument"/>).
+        /// </summary>
+        SystemVerilogCore.Documents.IVerilogDocumentFile?
+            SystemVerilogCore.Documents.IVerilogTextDocument.File =>
+                TextFile == null
+                    ? null
+                    : new TextFileDocumentFile(TextFile);
+
+        /// <summary>
+        /// Adapts a <see cref="Data.TextFile"/> to the parser-facing
+        /// <see cref="SystemVerilogCore.Documents.IVerilogDocumentFile"/> view.
+        ///
+        /// <para>
+        /// A wrapper rather than an interface on the data type itself: both
+        /// <c>ITextFile</c> and <c>IVerilogDocumentFile</c> declare
+        /// <c>RelativePath</c> / <c>Name</c>, so having one derive from the
+        /// other made every access ambiguous (CS0229). Adapting keeps the two
+        /// hierarchies independent.
+        /// </para>
+        /// </summary>
+        private sealed class TextFileDocumentFile : SystemVerilogCore.Documents.IVerilogDocumentFile
+        {
+            private readonly Data.TextFile file;
+
+            public TextFileDocumentFile(Data.TextFile file)
+            {
+                this.file = file;
+            }
+
+            public string Id => file.ID;
+
+            public string RelativePath => file.RelativePath;
+
+            public string Name => file.Name;
+        }
+
         public char GetCharAt(int index)
         {
             docLock.EnterReadLock();
