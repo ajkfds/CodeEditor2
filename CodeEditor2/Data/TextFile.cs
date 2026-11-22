@@ -33,13 +33,19 @@ namespace CodeEditor2.Data
         protected readonly ReaderWriterLockSlim textFileLock = new ReaderWriterLockSlim(LockRecursionPolicy.NoRecursion);
         // do not call await in locked status
 
-        protected CodeEditor.ParsedDocument? _parsedDocument = null;
+        protected CodeEditor.IParsedDocument? _parsedDocument = null;
 
 
         /// <summary>
         /// Gets or sets the parsed document containing parsed code information.
+        ///
+        /// <para>
+        /// Typed as <see cref="CodeEditor.IParsedDocument"/> so a plugin's parse
+        /// result does not have to derive from
+        /// <see cref="CodeEditor.ParsedDocument"/>.
+        /// </para>
         /// </summary>
-        public virtual CodeEditor.ParsedDocument? ParsedDocument
+        public virtual CodeEditor.IParsedDocument? ParsedDocument
         {
             get
             {
@@ -318,10 +324,10 @@ namespace CodeEditor2.Data
         /// <returns>A task representing the asynchronous operation.</returns>
         public virtual async Task AcceptParsedDocumentAsync(CodeEditor.Parser.DocumentParser parser)
         {
-            CodeEditor2.CodeEditor.ParsedDocument? newParsedDocument = parser.ParsedDocument;
+            CodeEditor2.CodeEditor.IParsedDocument? newParsedDocument = parser.ParsedDocument;
             if (newParsedDocument == null) return;
 
-            CodeEditor2.CodeEditor.ParsedDocument? oldParsedDocument;
+            CodeEditor2.CodeEditor.IParsedDocument? oldParsedDocument;
             oldParsedDocument = ParsedDocument;
             oldParsedDocument?.Dispose();
 

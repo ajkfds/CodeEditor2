@@ -74,7 +74,10 @@ namespace CodeEditor2.Parser
             Document.Marks.SetMarkAt(index, length, 0);
 
 
-            ParsedDocument.Messages.Add(new CodeEditor2.CodeEditor.ParsedDocument.Message() { Index = index, Project = ParsedDocument.Project, Text = message, Length = length });
+            // The parser contract has no Messages/Project: this file's own parse
+            // result is always the editor's ParsedDocument, so narrow it here.
+            if (ParsedDocument is not CodeEditor2.CodeEditor.ParsedDocument ownDocument) return;
+            ownDocument.Messages.Add(new CodeEditor2.CodeEditor.ParsedDocument.Message() { Index = index, Project = ownDocument.Project, Text = message, Length = length });
 
         }
 

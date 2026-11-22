@@ -29,15 +29,29 @@ namespace CodeEditor2.CodeEditor.Parser
             set;
         }
 
+        /// <summary>
+        /// Why a document is being parsed.
+        ///
+        /// <para>
+        /// Aliased to <see cref="SystemVerilogCore.Parsing.VerilogParseMode"/> so
+        /// the parser and this assembly share one definition: the parser no
+        /// longer has to reference this type to know the mode.
+        /// </para>
+        /// </summary>
+        // The enum itself now lives in SystemVerilogCore.Parsing so the parser
+        // can read the mode without referencing this assembly. This alias keeps
+        // existing editor call sites (`DocumentParser.ParseModeEnum.X`) working.
         public enum ParseModeEnum
         {
-            LoadParse,
-            BackgroundParse,
-//            ActivatedParse,
-            EditParse,
-//            PostEditParse
-            SingleHierParse
-        }   
+            LoadParse = SystemVerilogCore.Parsing.VerilogParseMode.LoadParse,
+            BackgroundParse = SystemVerilogCore.Parsing.VerilogParseMode.BackgroundParse,
+            EditParse = SystemVerilogCore.Parsing.VerilogParseMode.EditParse,
+            SingleHierParse = SystemVerilogCore.Parsing.VerilogParseMode.SingleHierParse,
+        }
+
+        /// <summary>Maps the editor's alias onto the shared enum.</summary>
+        public static SystemVerilogCore.Parsing.VerilogParseMode ToVerilogParseMode(ParseModeEnum mode) =>
+            (SystemVerilogCore.Parsing.VerilogParseMode)(int)mode;
 
         public virtual async Task ParseAsync()
         {
@@ -47,6 +61,15 @@ namespace CodeEditor2.CodeEditor.Parser
         {
         }
 
-        public virtual ParsedDocument? ParsedDocument { get; protected set; } = null;
+        /// <summary>
+        /// The parse result produced by this parser.
+        ///
+        /// <para>
+        /// Typed as the interface so a plugin's parse result does not have to
+        /// derive from <see cref="ParsedDocument"/>; callers that know the
+        /// concrete type downcast as before.
+        /// </para>
+        /// </summary>
+        public virtual IParsedDocument? ParsedDocument { get; protected set; } = null;
     }
 }

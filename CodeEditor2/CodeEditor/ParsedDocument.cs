@@ -10,7 +10,7 @@ namespace CodeEditor2.CodeEditor
     // ParsedDocument is the parse result of a text document.
     // The Parser object parses the TextFile and returns a ParsedDocument object. It keeps the parse results.
     /// </summary>
-    public class ParsedDocument : IDisposable
+    public class ParsedDocument : IParsedDocument
     {
         public ParsedDocument(Data.TextFile textFile, string key, ulong version, DocumentParser.ParseModeEnum parseMode)
         {
@@ -30,6 +30,12 @@ namespace CodeEditor2.CodeEditor
 
         [JsonIgnore]
         public List<CodeDocument> LockedDocument = new List<CodeDocument>();
+
+        /// <summary>
+        /// Interface view of <see cref="LockedDocument"/>: a field cannot
+        /// implement an interface member.
+        /// </summary>
+        List<CodeDocument> IParsedDocument.LockedDocument => LockedDocument;
 
         public readonly DocumentParser.ParseModeEnum ParseMode;
 

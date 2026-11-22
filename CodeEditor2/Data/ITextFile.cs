@@ -52,7 +52,17 @@ namespace CodeEditor2.Data
         Task<CodeEditor.CodeDocument?> GetCodeDocumentAsync();
         bool IsCodeDocumentCashed { get; }
 
-        CodeEditor.ParsedDocument? ParsedDocument { get; set; }
+        /// <summary>
+        /// The parse result of this file.
+        ///
+        /// <para>
+        /// Typed as <see cref="IParsedDocument"/> rather than the concrete
+        /// <see cref="CodeEditor.ParsedDocument"/> so a plugin's parse result
+        /// does not have to derive from it (that inheritance tied the parser to
+        /// this assembly).
+        /// </para>
+        /// </summary>
+        IParsedDocument? ParsedDocument { get; set; }
         Task AcceptParsedDocumentAsync(CodeEditor.Parser.DocumentParser parser);
 
         bool ReparseRequested { get; }

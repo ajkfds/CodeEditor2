@@ -404,7 +404,7 @@ namespace CodeEditor2
 
         public static class MessageView
         {
-            public static void Update(CodeEditor2.CodeEditor.ParsedDocument parsedDocument)
+            public static void Update(CodeEditor2.CodeEditor.IParsedDocument parsedDocument)
             {
                 Global.infoView.UpdateMessages(parsedDocument);
             }

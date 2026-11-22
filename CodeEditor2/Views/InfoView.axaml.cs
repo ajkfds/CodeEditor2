@@ -65,7 +65,7 @@ namespace CodeEditor2.Views
         //    node.OnSelected();
         //}
 
-        public void UpdateMessages(CodeEditor.ParsedDocument parsedDocument)
+        public void UpdateMessages(CodeEditor.IParsedDocument parsedDocument)
         {
             if (!Dispatcher.UIThread.CheckAccess())
             {
@@ -80,7 +80,10 @@ namespace CodeEditor2.Views
             IEnumerable<object> messages = parsedDocument switch
             {
                 IParsedDocumentMessagesProvider provider => provider.Messages,
-                _ => parsedDocument.Messages,
+                // The editor's own ParsedDocument still carries Messages
+                // directly; anything else reports none.
+                CodeEditor.ParsedDocument own => own.Messages,
+                _ => System.Array.Empty<object>(),
             };
 
             lock (Items)
