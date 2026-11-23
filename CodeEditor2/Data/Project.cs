@@ -85,6 +85,19 @@ namespace CodeEditor2.Data
         }
 
         /// <summary>
+        /// Forwards the parser's informational log lines to the editor's log
+        /// view. The parser only sees the contract, so it no longer has to call
+        /// <see cref="Controller.AppendLog"/> (which does not exist in a
+        /// headless host).
+        /// </summary>
+        SystemVerilogCore.Parsing.IVerilogDiagnosticLog?
+            SystemVerilogCore.Projects.IVerilogProject.Log => LogSink;
+
+        private EditorDiagnosticLog? logSink;
+
+        private EditorDiagnosticLog LogSink => logSink ??= new EditorDiagnosticLog();
+
+        /// <summary>
         /// Adapts this project's item tree to the parser-facing search
         /// surface. Created on first use.
         /// </summary>
