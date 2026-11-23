@@ -322,6 +322,27 @@ namespace CodeEditor2.Data
         /// </summary>
         /// <param name="newParsedDocument">The new parsed document to accept.</param>
         /// <returns>A task representing the asynchronous operation.</returns>
+        /// <summary>
+        /// Accepts a parse result produced through the plugin's UI-free parser
+        /// factory (<c>IVerilogRelatedFile.CreateVerilogDocumentParser</c>).
+        ///
+        /// <para>
+        /// Narrows the contract back to the editor's parser type here so the
+        /// SystemVerilog parser never has to name it. The factory always returns
+        /// the editor's own parser, so the cast is total; a foreign
+        /// implementation cannot be accepted and is ignored.
+        /// </para>
+        /// </summary>
+        public virtual Task AcceptVerilogParsedDocumentAsync(
+            SystemVerilogCore.Parsing.IVerilogDocumentParser parser)
+        {
+            if (parser is CodeEditor.Parser.DocumentParser documentParser)
+            {
+                return AcceptParsedDocumentAsync(documentParser);
+            }
+            return Task.CompletedTask;
+        }
+
         public virtual async Task AcceptParsedDocumentAsync(CodeEditor.Parser.DocumentParser parser)
         {
             SystemVerilogCore.Parsing.IParsedDocument? newParsedDocument = parser.ParsedDocument;

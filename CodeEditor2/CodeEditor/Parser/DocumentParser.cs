@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace CodeEditor2.CodeEditor.Parser
 {
-    public class DocumentParser : IDisposable
+    public class DocumentParser : IDisposable, SystemVerilogCore.Parsing.IVerilogDocumentParser
     {
         [SetsRequiredMembers]
         public DocumentParser(Data.TextFile textFile, ParseModeEnum parseMode, System.Threading.CancellationToken? token)
@@ -22,7 +22,30 @@ namespace CodeEditor2.CodeEditor.Parser
         }
 
         public required Data.TextFile TextFile { get; init; }
+        /// <summary>
+        /// Why this document is being parsed.
+        ///
+        /// <para>
+        /// Typed as the shared contract enum (not the editor's alias of it) so
+        /// the parser can be driven through
+        /// <see cref="SystemVerilogCore.Parsing.IVerilogDocumentParser"/> without
+        /// naming this assembly.
+        /// </para>
+        /// </summary>
         public required ParseModeEnum ParseMode { get; init; }
+
+        /// <summary>
+        /// The parse mode as the shared contract enum.
+        ///
+        /// <para>
+        /// Explicit implementation: the editor's call sites keep using
+        /// <see cref="ParseModeEnum"/>, while the parser drives this type
+        /// through <see cref="SystemVerilogCore.Parsing.IVerilogDocumentParser"/>
+        /// without naming this assembly.
+        /// </para>
+        /// </summary>
+        SystemVerilogCore.Parsing.VerilogParseMode SystemVerilogCore.Parsing.IVerilogDocumentParser.ParseMode
+            => ToVerilogParseMode(ParseMode);
         public required CodeDocument Document
         {
             get;
@@ -30,23 +53,15 @@ namespace CodeEditor2.CodeEditor.Parser
         }
 
         /// <summary>
-        /// Why a document is being parsed.
+        /// Why a document is being parsed (editor-side spelling).
         ///
         /// <para>
-        /// Aliased to <see cref="SystemVerilogCore.Parsing.VerilogParseMode"/> so
-        /// the parser and this assembly share one definition: the parser no
-        /// longer has to reference this type to know the mode.
-        /// </para>
-        /// </summary>
-        /// <summary>
-        /// Why a document is being parsed.
-        ///
-        /// <para>
-        /// This is the shared contract enum, not a separate alias: an alias
-        /// cannot be accepted where the contract is expected, which forced every
-        /// parser call site to name this assembly just to pass a parse mode.
-        /// Editor call sites still write <c>DocumentParser.ParseModeEnum.X</c>
-        /// because the name is kept as a using-alias.
+        /// This mirrors <see cref="SystemVerilogCore.Parsing.VerilogParseMode"/>
+        /// value for value. It is kept as a nested enum only so the existing
+        /// editor call sites (<c>DocumentParser.ParseModeEnum.X</c>) compile
+        /// unchanged; the parser never names it - it goes through
+        /// <see cref="SystemVerilogCore.Parsing.IVerilogDocumentParser"/>, whose
+        /// <c>ParseMode</c> is the shared enum.
         /// </para>
         /// </summary>
         public enum ParseModeEnum
