@@ -30,6 +30,22 @@ namespace CodeEditor2.CodeEditor.CodeComplete
 
         string SystemVerilogCore.Documents.IVerilogAutocompleteItem.Label => Text;
 
+        /// <summary>
+        /// Text to insert on accept. The base type has no expansion rule (it is
+        /// also used for plain tool-menu rows), so it inserts its own text; the
+        /// parser's candidate type overrides this when a label expands to more
+        /// than itself.
+        /// </summary>
+        string SystemVerilogCore.Documents.IVerilogAutocompleteItem.InsertText =>
+            InsertText;
+
+        /// <summary>
+        /// Text to insert on accept, as the parser-facing contract. Defaults to
+        /// <see cref="ToolItem.Text"/>; derived candidates that expand (module
+        /// instances, block keywords) override it.
+        /// </summary>
+        public virtual string InsertText => Text;
+
         byte SystemVerilogCore.Documents.IVerilogAutocompleteItem.ColorIndex => colorIndex;
 
         string? SystemVerilogCore.Documents.IVerilogAutocompleteItem.IconPath => svgPath;
