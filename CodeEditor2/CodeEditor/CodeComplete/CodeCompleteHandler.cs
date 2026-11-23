@@ -181,7 +181,7 @@ namespace CodeEditor2.CodeEditor.CodeComplete
             }
 
             if (!activatAutoComplete) return;
-            List<PopupMenu.ToolItem>? items = completionContext.AutoCompleteItems;
+            List<SystemVerilogCore.Documents.IVerilogAutocompleteItem>? items = completionContext.AutoCompleteItems;
             if (items == null || completionContext.CandidateWord == null)
             {
                 Close();
@@ -193,14 +193,25 @@ namespace CodeEditor2.CodeEditor.CodeComplete
                 return;
             }
 
+            // The parser produces UI-free candidates; turning each into a popup
+            // row (and applying it) is this host's job. A candidate that is
+            // already a ToolItem (an interactive snippet) is used as-is so its
+            // own ApplyAsync keeps driving the popup / key handling.
             List<PopupMenu.ToolItem> toolItems = new List<PopupMenu.ToolItem>();
-            foreach (PopupMenu.ToolItem aItem in items)
+            foreach (SystemVerilogCore.Documents.IVerilogAutocompleteItem aItem in items)
             {
-                if (completionContext.CandidateWord.Length < 1 || aItem.Text.StartsWith(completionContext.CandidateWord))
+                if (aItem == null) continue;
+                string label = aItem.Label;
+                if (completionContext.CandidateWord.Length >= 1 &&
+                    !label.StartsWith(completionContext.CandidateWord))
                 {
-                    aItem.Assign(codeView.CodeDocument);
-                    toolItems.Add(aItem);
+                    continue;
                 }
+
+                PopupMenu.ToolItem toolItem = aItem as PopupMenu.ToolItem
+                    ?? new ContractAutocompleteToolItem(aItem, codeView.CodeDocument);
+                toolItem.Assign(codeView.CodeDocument);
+                toolItems.Add(toolItem);
             }
 
             if (toolItems.Count == 0)

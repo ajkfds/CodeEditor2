@@ -77,6 +77,21 @@ namespace CodeEditor2.CodeEditor.CodeComplete
 
         private string? svgPath = null;
 
+        /// <summary>
+        /// Icon asset path used by <see cref="CreatePopupMenuItem"/>.
+        ///
+        /// <para>
+        /// Exposed so a row built from the UI-free autocomplete contract
+        /// (<c>ContractAutocompleteToolItem</c>) can carry the parser's icon
+        /// without this base type knowing about the contract.
+        /// </para>
+        /// </summary>
+        protected string? IconPath
+        {
+            get { return svgPath; }
+            set { svgPath = value; }
+        }
+
         // Use this property if you want to show a fancy UIElement in the list.
 
         public void Complete(TextArea textArea, ISegment completionSegment,

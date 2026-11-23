@@ -10,8 +10,16 @@ namespace CodeEditor2.CodeEditor.CodeComplete
         public string CandidateWord = "";
         public int CandidateStartIndex;
 
-        // auto complete items for the current candidate word, this is used to show the auto complete popup menu
-        public List<PopupMenu.ToolItem> AutoCompleteItems = new List<PopupMenu.ToolItem>();
+        // Autocomplete candidates for the current word, used to show the
+        // autocomplete popup menu.
+        //
+        // Typed as the UI-free contract. The parser builds these during its
+        // partial parse and only needs "label + insert text + kind + colour";
+        // the editor turns each entry into a popup row and performs the
+        // insertion. Before this the list held the editor's ToolItem, so every
+        // parser completion site referenced this assembly.
+        public List<SystemVerilogCore.Documents.IVerilogAutocompleteItem> AutoCompleteItems =
+            new List<SystemVerilogCore.Documents.IVerilogAutocompleteItem>();
 
         // Hint popup items for the current candidate word: the input-time hint
         // anchored to the caret (port / parameter labels while typing an
