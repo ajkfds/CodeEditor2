@@ -33,7 +33,7 @@ namespace CodeEditor2.Data
         protected readonly ReaderWriterLockSlim textFileLock = new ReaderWriterLockSlim(LockRecursionPolicy.NoRecursion);
         // do not call await in locked status
 
-        protected CodeEditor.IParsedDocument? _parsedDocument = null;
+        protected SystemVerilogCore.Parsing.IParsedDocument? _parsedDocument = null;
 
 
         /// <summary>
@@ -45,7 +45,7 @@ namespace CodeEditor2.Data
         /// <see cref="CodeEditor.ParsedDocument"/>.
         /// </para>
         /// </summary>
-        public virtual CodeEditor.IParsedDocument? ParsedDocument
+        public virtual SystemVerilogCore.Parsing.IParsedDocument? ParsedDocument
         {
             get
             {
@@ -324,10 +324,10 @@ namespace CodeEditor2.Data
         /// <returns>A task representing the asynchronous operation.</returns>
         public virtual async Task AcceptParsedDocumentAsync(CodeEditor.Parser.DocumentParser parser)
         {
-            CodeEditor2.CodeEditor.IParsedDocument? newParsedDocument = parser.ParsedDocument;
+            SystemVerilogCore.Parsing.IParsedDocument? newParsedDocument = parser.ParsedDocument;
             if (newParsedDocument == null) return;
 
-            CodeEditor2.CodeEditor.IParsedDocument? oldParsedDocument;
+            SystemVerilogCore.Parsing.IParsedDocument? oldParsedDocument;
             oldParsedDocument = ParsedDocument;
             oldParsedDocument?.Dispose();
 

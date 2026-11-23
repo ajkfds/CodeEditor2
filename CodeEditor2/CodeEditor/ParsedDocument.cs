@@ -10,7 +10,7 @@ namespace CodeEditor2.CodeEditor
     // ParsedDocument is the parse result of a text document.
     // The Parser object parses the TextFile and returns a ParsedDocument object. It keeps the parse results.
     /// </summary>
-    public class ParsedDocument : IParsedDocument
+    public class ParsedDocument : SystemVerilogCore.Parsing.IParsedDocument
     {
         public ParsedDocument(Data.TextFile textFile, string key, ulong version, DocumentParser.ParseModeEnum parseMode)
         {

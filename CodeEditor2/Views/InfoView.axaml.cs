@@ -65,7 +65,7 @@ namespace CodeEditor2.Views
         //    node.OnSelected();
         //}
 
-        public void UpdateMessages(CodeEditor.IParsedDocument parsedDocument)
+        public void UpdateMessages(SystemVerilogCore.Parsing.IParsedDocument parsedDocument)
         {
             if (!Dispatcher.UIThread.CheckAccess())
             {

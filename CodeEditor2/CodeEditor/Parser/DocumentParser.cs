@@ -70,6 +70,6 @@ namespace CodeEditor2.CodeEditor.Parser
         /// concrete type downcast as before.
         /// </para>
         /// </summary>
-        public virtual IParsedDocument? ParsedDocument { get; protected set; } = null;
+        public virtual SystemVerilogCore.Parsing.IParsedDocument? ParsedDocument { get; protected set; } = null;
     }
 }

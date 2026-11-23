@@ -62,7 +62,7 @@ namespace CodeEditor2.Data
         /// this assembly).
         /// </para>
         /// </summary>
-        IParsedDocument? ParsedDocument { get; set; }
+        SystemVerilogCore.Parsing.IParsedDocument? ParsedDocument { get; set; }
         Task AcceptParsedDocumentAsync(CodeEditor.Parser.DocumentParser parser);
 
         bool ReparseRequested { get; }
