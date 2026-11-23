@@ -154,7 +154,9 @@ namespace CodeEditor2.CodeEditor.CodeComplete
                 prevChar = codeView.CodeDocument.GetCharAt(prevIndex);
             }
 
-            CompletionContext? completionContext = codeView.TextFile.GetAutoCompleteItems(codeView._textEditor.CaretOffset);
+            // The contract type: a plugin's completion context is plain data now.
+            SystemVerilogCore.Documents.VerilogCompletionContext? completionContext =
+                codeView.TextFile.GetAutoCompleteItems(codeView._textEditor.CaretOffset);
             if(completionContext== null)
             {
                 Close();

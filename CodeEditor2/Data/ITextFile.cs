@@ -81,7 +81,19 @@ namespace CodeEditor2.Data
         // frequently from the UI thread (pointer-move event), so plugins should
         // implement a lightweight lookup here (avoid running heavy parsing).
         PopupItem? GetPopupItem(ulong Version, int index);
-        CodeEditor.CodeComplete.CompletionContext? GetAutoCompleteItems(int index);
+
+        /// <summary>
+        /// Autocomplete candidates for the caret position, or null.
+        ///
+        /// <para>
+        /// Typed as the UI-free completion contract: a plugin's completion
+        /// context is a plain data object now, so a plugin no longer has to
+        /// derive from this assembly's completion type to be consumed here. The
+        /// editor's <c>CodeComplete.CompletionContext</c> derives from the same
+        /// contract, so existing editor code is unaffected.
+        /// </para>
+        /// </summary>
+        SystemVerilogCore.Documents.VerilogCompletionContext? GetAutoCompleteItems(int index);
         List<ToolItem>? GetToolItems(int index);
 
 

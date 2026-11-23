@@ -1,44 +1,28 @@
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace CodeEditor2.CodeEditor.CodeComplete
 {
-    public class CompletionContext
+    /// <summary>
+    /// The editor's completion state for one request.
+    ///
+    /// <para>
+    /// This used to declare <c>CandidateWord</c> / <c>CandidateStartIndex</c> /
+    /// <c>AutoCompleteItems</c> / <c>CarletPopupItems</c> itself, and the parser
+    /// inherited from it - so the parser referenced this assembly just to hold
+    /// two values and two lists. The shape now lives in the UI-free contract
+    /// (<see cref="SystemVerilogCore.Documents.VerilogCompletionContext"/>) and
+    /// this type is the editor's alias for it, which keeps every editor call
+    /// site (<c>CodeCompleteHandler</c>, <c>ITextFile.GetAutoCompleteItems</c>,
+    /// the plugin's <c>Verilog.CompletionContext</c>) compiling unchanged.
+    /// </para>
+    ///
+    /// <para>
+    /// All four members are UI-free types (two plain values and two lists of the
+    /// completion / hint contracts), so there is nothing editor-specific left
+    /// here to add.
+    /// </para>
+    /// </summary>
+    public class CompletionContext : SystemVerilogCore.Documents.VerilogCompletionContext
     {
-
-        public string CandidateWord = "";
-        public int CandidateStartIndex;
-
-        // Autocomplete candidates for the current word, used to show the
-        // autocomplete popup menu.
-        //
-        // Typed as the UI-free contract. The parser builds these during its
-        // partial parse and only needs "label + insert text + kind + colour";
-        // the editor turns each entry into a popup row and performs the
-        // insertion. Before this the list held the editor's ToolItem, so every
-        // parser completion site referenced this assembly.
-        public List<SystemVerilogCore.Documents.IVerilogAutocompleteItem> AutoCompleteItems =
-            new List<SystemVerilogCore.Documents.IVerilogAutocompleteItem>();
-
-        // Hint popup items for the current candidate word: the input-time hint
-        // anchored to the caret (port / parameter labels while typing an
-        // argument).
-        //
-        // Typed as the parser's UI-free contract. The parser writes these
-        // during its partial parse and only ever needs "text plus palette
-        // indices"; the editor converts each entry into a PopupItem (which is
-        // what gives it concrete colours) when it opens the popup. Before this
-        // the list held PopupItem directly, so every parser hint call site
-        // referenced the editor assembly.
-        public List<SystemVerilogCore.Documents.IVerilogPopupItem> CarletPopupItems =
-            new List<SystemVerilogCore.Documents.IVerilogPopupItem>();
-
-        // NOTE: `MouseOverPopupItems` used to sit here and was never written or
-        // read by anything (the mouse-over hint goes through
-        // ITextFile.GetPopupItem instead). It was dead code, so it is gone
-        // rather than converted.
-
-
     }
 }

@@ -812,7 +812,7 @@ namespace CodeEditor2.Data
         /// </summary>
         /// <param name="index">The index in the document.</param>
         /// <returns>A list of AutocompleteItem if available, or null.</returns>
-        public virtual  CodeEditor.CodeComplete.CompletionContext? GetAutoCompleteItems(int index)
+        public virtual SystemVerilogCore.Documents.VerilogCompletionContext? GetAutoCompleteItems(int index)
         {
             return null;
         }

@@ -93,7 +93,7 @@ namespace CodeEditor2.Data
         /// Scans the current chat input text and proposes identifiers already
         /// present in the buffer as candidates.
         /// </summary>
-        public override CodeEditor.CodeComplete.CompletionContext? GetAutoCompleteItems(int index)
+        public override SystemVerilogCore.Documents.VerilogCompletionContext? GetAutoCompleteItems(int index)
         {
             return null;
             //candidateWord = "";

@@ -62,7 +62,8 @@ namespace CodeEditor2.CodeEditor.CodeComplete
             // replacement range is current, matching what the parser's own
             // ApplyAsync did before this moved here (it re-ran the target
             // lookup for exactly this reason).
-            CompletionContext? context = file?.GetAutoCompleteItems(document.CaretIndex);
+            SystemVerilogCore.Documents.VerilogCompletionContext? context =
+                file?.GetAutoCompleteItems(document.CaretIndex);
             int candidateStart = context?.CandidateStartIndex ?? -1;
             string candidateWord = context?.CandidateWord ?? "";
 
