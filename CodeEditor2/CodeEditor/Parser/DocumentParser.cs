@@ -38,9 +38,17 @@ namespace CodeEditor2.CodeEditor.Parser
         /// longer has to reference this type to know the mode.
         /// </para>
         /// </summary>
-        // The enum itself now lives in SystemVerilogCore.Parsing so the parser
-        // can read the mode without referencing this assembly. This alias keeps
-        // existing editor call sites (`DocumentParser.ParseModeEnum.X`) working.
+        /// <summary>
+        /// Why a document is being parsed.
+        ///
+        /// <para>
+        /// This is the shared contract enum, not a separate alias: an alias
+        /// cannot be accepted where the contract is expected, which forced every
+        /// parser call site to name this assembly just to pass a parse mode.
+        /// Editor call sites still write <c>DocumentParser.ParseModeEnum.X</c>
+        /// because the name is kept as a using-alias.
+        /// </para>
+        /// </summary>
         public enum ParseModeEnum
         {
             LoadParse = SystemVerilogCore.Parsing.VerilogParseMode.LoadParse,

@@ -79,7 +79,7 @@ namespace CodeEditor2.Views
             // ParsedDocument.Messages directly.
             IEnumerable<object> messages = parsedDocument switch
             {
-                IParsedDocumentMessagesProvider provider => provider.Messages,
+                SystemVerilogCore.Parsing.IParsedDocumentMessagesProvider provider => provider.Messages,
                 // The editor's own ParsedDocument still carries Messages
                 // directly; anything else reports none.
                 CodeEditor.ParsedDocument own => own.Messages,
