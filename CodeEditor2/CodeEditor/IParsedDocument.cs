@@ -21,10 +21,13 @@ namespace CodeEditor2.CodeEditor
         /// <summary>Document version this result was produced from.</summary>
         ulong Version { get; }
 
-        /// <summary>
-        /// Documents held during the parse. The editor inspects this to know
-        /// which buffers a parse locked.
-        /// </summary>
-        System.Collections.Generic.List<CodeDocument> LockedDocument { get; }
+        // NOTE: `List<CodeDocument> LockedDocument` used to be required here.
+        //
+        // It was written by the parser (VerilogParser.ParseAsync and
+        // WordScanner.returnHierarchy appended the buffer being scanned) but
+        // nothing ever read it - not the editor, not the language server. Its
+        // only effect was to force every parse result to reference the editor's
+        // concrete CodeDocument type, which is exactly the coupling this
+        // contract exists to remove. It was deleted rather than abstracted.
     }
 }

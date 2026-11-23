@@ -28,14 +28,8 @@ namespace CodeEditor2.CodeEditor
 
 
 
-        [JsonIgnore]
-        public List<CodeDocument> LockedDocument = new List<CodeDocument>();
-
-        /// <summary>
-        /// Interface view of <see cref="LockedDocument"/>: a field cannot
-        /// implement an interface member.
-        /// </summary>
-        List<CodeDocument> IParsedDocument.LockedDocument => LockedDocument;
+        // NOTE: `LockedDocument` was removed from IParsedDocument (nothing read
+        // it), so the editor's own ParsedDocument no longer carries it either.
 
         public readonly DocumentParser.ParseModeEnum ParseMode;
 
