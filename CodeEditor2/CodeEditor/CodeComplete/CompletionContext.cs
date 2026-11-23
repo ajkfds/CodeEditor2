@@ -13,13 +13,23 @@ namespace CodeEditor2.CodeEditor.CodeComplete
         // auto complete items for the current candidate word, this is used to show the auto complete popup menu
         public List<PopupMenu.ToolItem> AutoCompleteItems = new List<PopupMenu.ToolItem>();
 
-        // hint popup items for the current candidate word, this is used to show the hint popup
-        // on the caret when the user types a word (input-time hint, anchored to the caret).
-        public List<CodeEditor2.CodeEditor.PopupHint.PopupItem> CarletPopupItems = new List<CodeEditor2.CodeEditor.PopupHint.PopupItem>();
+        // Hint popup items for the current candidate word: the input-time hint
+        // anchored to the caret (port / parameter labels while typing an
+        // argument).
+        //
+        // Typed as the parser's UI-free contract. The parser writes these
+        // during its partial parse and only ever needs "text plus palette
+        // indices"; the editor converts each entry into a PopupItem (which is
+        // what gives it concrete colours) when it opens the popup. Before this
+        // the list held PopupItem directly, so every parser hint call site
+        // referenced the editor assembly.
+        public List<SystemVerilogCore.Documents.IVerilogPopupItem> CarletPopupItems =
+            new List<SystemVerilogCore.Documents.IVerilogPopupItem>();
 
-        // hint popup items for the current candidate word, this is used to show the hint popup
-        // when the user hovers over a word (mouse-over hint, anchored to the pointer).
-        public List<CodeEditor2.CodeEditor.PopupHint.PopupItem> MouseOverPopupItems = new List<CodeEditor2.CodeEditor.PopupHint.PopupItem>();
+        // NOTE: `MouseOverPopupItems` used to sit here and was never written or
+        // read by anything (the mouse-over hint goes through
+        // ITextFile.GetPopupItem instead). It was dead code, so it is gone
+        // rather than converted.
 
 
     }

@@ -72,9 +72,46 @@ namespace CodeEditor2
             // Note: this is independent from the ToolTip-based mouse-over popup
             // handled by PopupHandler, so both popups can be shown at the same
             // time.
-            public static void OpenPopup(List<CodeEditor2.CodeEditor.PopupHint.PopupItem> popupItems)
+            public static void OpenPopup(List<SystemVerilogCore.Documents.IVerilogPopupItem> popupItems)
             {
-                Global.codeView.codeViewHintPopup.OpenPopup(popupItems);
+                // The parser writes UI-free label items (text + palette indices);
+                // turning them into PopupItems is this host's job because only
+                // the editor knows the concrete palette.
+                List<CodeEditor2.CodeEditor.PopupHint.PopupItem> items = new();
+                foreach (SystemVerilogCore.Documents.IVerilogPopupItem item in popupItems)
+                {
+                    items.Add(ToPopupItem(item));
+                }
+                Global.codeView.codeViewHintPopup.OpenPopup(items);
+            }
+
+            /// <summary>
+            /// Turns a parser hint item into an editor <c>PopupItem</c>.
+            ///
+            /// <para>
+            /// The parser only knows palette indices (it must stay UI-free), so
+            /// the concrete colours are resolved here. A label item
+            /// (<see cref="SystemVerilogCore.Documents.VerilogLabel"/>) is mapped
+            /// run by run through the draw style; any other implementation is
+            /// shown with its plain text, so a host-side item can never make the
+            /// hint disappear.
+            /// </para>
+            /// </summary>
+            private static CodeEditor2.CodeEditor.PopupHint.PopupItem ToPopupItem(
+                SystemVerilogCore.Documents.IVerilogPopupItem item)
+            {
+                Avalonia.Media.Color[] palette = Global.DefaultDrawStyle.ColorPallet;
+                if (item is SystemVerilogCore.Documents.VerilogLabel label)
+                {
+                    return new CodeEditor2.CodeEditor.PopupHint.PopupItem(
+                        label,
+                        // The contract's palette index is the same slot number
+                        // the editor's palette uses (VerilogColorType was
+                        // defined from it), so it indexes ColorPallet directly.
+                        colorType => palette[(byte)colorType]);
+                }
+                return new CodeEditor2.CodeEditor.PopupHint.PopupItem(
+                    item.CreateString(), palette[0]);
             }
 
             public static void ClosePopup()
