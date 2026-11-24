@@ -839,6 +839,16 @@ namespace CodeEditor2.CodeEditor
             return textDocument.GetLineByOffset(index).LineNumber;
         }
 
+        /// <summary>
+        /// Length of the zero-based <paramref name="line"/>, excluding the line
+        /// terminator. Part of the UI-free document contract
+        /// (<c>SystemVerilogCore.Documents.IVerilogTextDocument</c>).
+        /// </summary>
+        int SystemVerilogCore.Documents.IVerilogTextDocument.GetLineLength(int line)
+        {
+            return GetLineLength(line);
+        }
+
         public int GetLineStartIndex(int line)
         {
             if (docLock.IsReadLockHeld || docLock.IsWriteLockHeld)
