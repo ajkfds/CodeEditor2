@@ -352,12 +352,32 @@ namespace CodeEditor2.Data
         /// <summary>
         /// This is a collection class for holding child Items. It has the functionality of both a dictionary and a list.
         /// </summary>
-        public class ItemList : IEnumerable<Item>
+        public class ItemList : IEnumerable<Item>, SystemVerilogCore.Projects.IVerilogItemList
         {
  
             private readonly List<Item> itemList = new List<Item>();
             private readonly Dictionary<string, Item> itemDict = new Dictionary<string, Item>();
             private readonly object _lock = new object();
+
+            /// <summary>
+            /// Adds or replaces a child, as the parser-facing contract
+            /// (<see cref="SystemVerilogCore.Projects.IVerilogItemList"/>).
+            ///
+            /// <para>
+            /// The parser records an on-demand parsed module instance here so the
+            /// editor's tree shows it. Only the editor has an item list, so only
+            /// this class implements the contract; the language server never calls
+            /// it.
+            /// </para>
+            /// </summary>
+            void SystemVerilogCore.Projects.IVerilogItemList.AddOrUpdate(
+                string key,
+                SystemVerilogCore.Projects.IVerilogItem item)
+            {
+                if (item is not Item editorItem) return;
+                AddOrUpdate(key, editorItem);
+            }
+
             public void AddOrUpdate(string key, Item item)
             {
                 lock (_lock)

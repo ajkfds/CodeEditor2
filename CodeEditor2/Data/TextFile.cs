@@ -24,8 +24,16 @@ namespace CodeEditor2.Data
     /// </summary>
     public class TextFile : File, ITextFile, SystemVerilogCore.Projects.IVerilogItem
     {
-        // IVerilogItem is the parser-facing view of a tree item: name +
-        // relative path. Both already exist on Item, so nothing to add.
+        // IVerilogItem is the parser-facing view of a tree item: name,
+        // relative path and children. The first two already exist on Item; the
+        // children are exposed here because Item.Items is typed as the concrete
+        // ItemList and an interface cannot be satisfied by a narrower return type.
+
+        /// <summary>
+        /// This item's children as the parser-facing contract, or null.
+        /// </summary>
+        SystemVerilogCore.Projects.IVerilogItemList? SystemVerilogCore.Projects.IVerilogItem.Items =>
+            Items;
 
         /// <summary>
         /// Lock for thread-safe access to TextFile properties
