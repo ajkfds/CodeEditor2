@@ -93,6 +93,29 @@ namespace CodeEditor2.Data
         SystemVerilogCore.Parsing.IVerilogDiagnosticLog?
             SystemVerilogCore.Projects.IVerilogProject.Log => LogSink;
 
+        /// <summary>
+        /// The factory that creates include instances for the parser.
+        ///
+        /// <para>
+        /// The include wrapper is a plugin concept (the Verilog plugin's
+        /// <c>VerilogHeaderInstance</c>), so this assembly cannot create one: the
+        /// dependency runs the other way. The plugin installs a factory here
+        /// through <see cref="IncludeFileFactoryFactory"/>, which is the same
+        /// pattern as <see cref="MessageNodeFactory"/>.
+        /// </para>
+        /// </summary>
+        SystemVerilogCore.Documents.IVerilogIncludeFileFactory?
+            SystemVerilogCore.Projects.IVerilogProject.IncludeFileFactory =>
+            IncludeFileFactoryFactory?.Invoke(this);
+
+        /// <summary>
+        /// Installs the include-instance factory. Set by the parser plugin at
+        /// registration time; null when no parser plugin is loaded, in which case
+        /// the parser reports includes as unresolved.
+        /// </summary>
+        public static Func<Project, SystemVerilogCore.Documents.IVerilogIncludeFileFactory?>?
+            IncludeFileFactoryFactory { get; set; }
+
         private EditorDiagnosticLog? logSink;
 
         private EditorDiagnosticLog LogSink => logSink ??= new EditorDiagnosticLog();
