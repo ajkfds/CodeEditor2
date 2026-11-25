@@ -9,17 +9,26 @@ namespace CodeEditor2.CodeEditor.CodeComplete
 {
     public class AutocompleteItem : PopupMenu.ToolItem, SystemVerilogCore.Documents.IVerilogAutocompleteItem
     {
-        public AutocompleteItem(string text, byte colorIndex, Color color) : base(text)
+        /// <summary>
+        /// Builds a candidate row.
+        ///
+        /// <para>
+        /// The colour is given as a palette <paramref name="colorIndex"/> rather
+        /// than an <c>Avalonia.Media.Color</c>. The parser produces candidates
+        /// and is UI-free, so it must not have to resolve (or even name) a
+        /// colour; <see cref="CreatePopupMenuItem"/> looks the palette entry up
+        /// when it draws the row, which is the only consumer.
+        /// </para>
+        /// </summary>
+        public AutocompleteItem(string text, byte colorIndex) : base(text)
         {
             this.Text = text;
             this.colorIndex = colorIndex;
-            Color = color;
         }
-        public AutocompleteItem(string text, byte colorIndex, Color color, string svgPath) : base(text)
+        public AutocompleteItem(string text, byte colorIndex, string svgPath) : base(text)
         {
             this.Text = text;
             this.colorIndex = colorIndex;
-            Color = color;
             this.svgPath = svgPath;
         }
 
@@ -117,7 +126,36 @@ namespace CodeEditor2.CodeEditor.CodeComplete
         }
 
         private byte colorIndex;
-        private Color Color;
+
+        /// <summary>
+        /// An explicit colour that wins over the palette entry, or null.
+        ///
+        /// <para>
+        /// The parser supplies only a palette index (it is UI-free). Editor-only
+        /// candidates that want a colour outside the palette (for example the
+        /// plugin accent colour used for snippet rows) set this instead.
+        /// </para>
+        /// </summary>
+        protected Color? colorOverride;
+
+        /// <summary>
+        /// The colour of this row: <see cref="colorOverride"/> when set,
+        /// otherwise the palette entry for <see cref="colorIndex"/>.
+        ///
+        /// <para>
+        /// Resolved on demand instead of being stored so a theme switch does not
+        /// require rebuilding the candidate list.
+        /// </para>
+        /// </summary>
+        protected Color Color
+        {
+            get
+            {
+                if (colorOverride.HasValue) return colorOverride.Value;
+                Color[] palette = Global.DefaultDrawStyle.ColorPallet;
+                return colorIndex < palette.Length ? palette[colorIndex] : palette[0];
+            }
+        }
 
         public override Task ApplyAsync()
         {

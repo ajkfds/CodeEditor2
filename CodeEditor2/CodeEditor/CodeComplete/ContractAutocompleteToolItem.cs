@@ -30,7 +30,7 @@ namespace CodeEditor2.CodeEditor.CodeComplete
         public ContractAutocompleteToolItem(
             SystemVerilogCore.Documents.IVerilogAutocompleteItem candidate,
             CodeDocument? codeDocument)
-            : base(candidate.Label, candidate.ColorIndex, ColorFor(candidate.ColorIndex))
+            : base(candidate.Label, candidate.ColorIndex)
         {
             this.candidate = candidate;
             insertText = string.IsNullOrEmpty(candidate.InsertText)
@@ -83,16 +83,9 @@ namespace CodeEditor2.CodeEditor.CodeComplete
             return Task.CompletedTask;
         }
 
-        /// <summary>
-        /// Palette colour for a slot index. The contract carries the index (the
-        /// parser must stay UI-free); this host owns the actual palette.
-        /// </summary>
-        private static Avalonia.Media.Color ColorFor(byte colorIndex)
-        {
-            Avalonia.Media.Color[] palette = Global.DefaultDrawStyle.ColorPallet;
-            return colorIndex < palette.Length
-                ? palette[colorIndex]
-                : palette[0];
-        }
+        // NOTE: the palette lookup that used to live here moved into the base
+        // type (`AutocompleteItem.Color`), because the base now resolves the
+        // colour from `colorIndex` itself. Keeping a second copy would let the
+        // two drift apart.
     }
 }
