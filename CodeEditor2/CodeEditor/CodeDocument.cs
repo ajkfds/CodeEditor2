@@ -404,6 +404,55 @@ namespace CodeEditor2.CodeEditor
         }
 
         /// <summary>
+        /// An independent buffer holding a copy of this document's text
+        /// (<see cref="SystemVerilogCore.Documents.IVerilogTextDocument"/>).
+        ///
+        /// <para>
+        /// The parser dives into an <c>include</c> through this, so the colour
+        /// spans it writes land in the copy instead of the parent buffer. The
+        /// editor's own snapshot is reused so the copy behaves exactly like the
+        /// document it came from (line table, newline convention).
+        /// </para>
+        /// </summary>
+        SystemVerilogCore.Documents.IVerilogTextDocument
+            SystemVerilogCore.Documents.IVerilogTextDocument.CreateSnapshot()
+        {
+            // NOTE: `Clone()` cannot be reused here. It takes the write lock and
+            // then reads `TextFile`, whose getter takes the read lock - and this
+            // document's lock policy is NoRecursion, so that throws
+            // LockRecursionException.
+            //
+            // The owning file is also allowed to be absent: an include snapshot is
+            // a buffer the parser only tokenises, and it is created from a header
+            // instance whose document has no file of its own. The text-only
+            // constructor covers that case, exactly as the plugin's own
+            // SnapShotFrom did.
+            Data.TextFile? owner = TextFile;
+
+            // The text and version are read under the lock; the colour/mark copy
+            // happens outside it. `CopyColorMarkFrom` takes this document's read
+            // lock, so calling it while the write lock is held would throw
+            // LockRecursionException (this document's policy is NoRecursion).
+            string text;
+            uint version;
+            docLock.EnterWriteLock();
+            try
+            {
+                text = createString();
+                version = Version;
+            }
+            finally
+            {
+                docLock.ExitWriteLock();
+            }
+
+            CodeDocument clone = new CodeDocument(owner!, text);
+            clone.CopyColorMarkFrom(this);
+            clone.Version = version;
+            return clone;
+        }
+
+        /// <summary>
         /// Records a diagnostic mark for the parser
         /// (<see cref="SystemVerilogCore.Documents.IVerilogTextDocument"/>).
         /// Forwards to <see cref="Marks"/>.
