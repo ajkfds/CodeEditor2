@@ -893,10 +893,8 @@ namespace CodeEditor2.CodeEditor
         /// terminator. Part of the UI-free document contract
         /// (<c>SystemVerilogCore.Documents.IVerilogTextDocument</c>).
         /// </summary>
-        int SystemVerilogCore.Documents.IVerilogTextDocument.GetLineLength(int line)
-        {
-            return GetLineLength(line);
-        }
+        int SystemVerilogCore.Documents.IVerilogTextDocument.GetLineLength(int line) =>
+            GetLineLength(line + 1);
 
         public int GetLineStartIndex(int line)
         {
