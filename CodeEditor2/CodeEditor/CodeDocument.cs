@@ -398,9 +398,29 @@ namespace CodeEditor2.CodeEditor
         /// Avalonia, so this forwards straight to <see cref="TextColors"/>.
         /// </para>
         /// </summary>
+        /// <summary>
+        /// The colour spans written into this document, as the contract's flat
+        /// list, so a host can publish them without walking the editor's line
+        /// table.
+        ///
+        /// <para>
+        /// Recorded as the parser paints, keyed by the palette index it wrote.
+        /// The editor itself still draws from <see cref="TextColors"/> (which
+        /// holds resolved colours); this list exists so a UI-free host can read
+        /// the same spans back.
+        /// </para>
+        /// </summary>
+        IReadOnlyList<SystemVerilogCore.Documents.VerilogColorSpan>
+            SystemVerilogCore.Documents.IVerilogTextDocument.GetColorSpans() => contractColorSpans;
+
+        private readonly List<SystemVerilogCore.Documents.VerilogColorSpan> contractColorSpans = new();
+
         void SystemVerilogCore.Documents.IVerilogTextDocument.SetColorAt(int index, byte colorIndex, int length)
         {
             TextColors.SetColorAt(index, colorIndex, length);
+            if (length <= 0) return;
+            contractColorSpans.Add(
+                new SystemVerilogCore.Documents.VerilogColorSpan(index, length, colorIndex));
         }
 
         /// <summary>
