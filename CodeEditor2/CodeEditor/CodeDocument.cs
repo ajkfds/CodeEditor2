@@ -318,6 +318,8 @@ namespace CodeEditor2.CodeEditor
             try
             {
                 Foldings.AppendBlock(startIndex, endIndex);
+                contractFoldRegions.Add(
+                    new SystemVerilogCore.Documents.VerilogFoldRegion(startIndex, endIndex, null));
             }
             finally
             {
@@ -331,6 +333,8 @@ namespace CodeEditor2.CodeEditor
             try
             {
                 Foldings.AppendBlock(startIndex, endIndex, name, defaultClose);
+                contractFoldRegions.Add(
+                    new SystemVerilogCore.Documents.VerilogFoldRegion(startIndex, endIndex, name));
             }
             finally
             {
@@ -412,6 +416,16 @@ namespace CodeEditor2.CodeEditor
         /// </summary>
         IReadOnlyList<SystemVerilogCore.Documents.VerilogColorSpan>
             SystemVerilogCore.Documents.IVerilogTextDocument.GetColorSpans() => contractColorSpans;
+
+        /// <summary>
+        /// The fold regions recorded on this document, as the contract's flat
+        /// list, so a host can answer <c>textDocument/foldingRange</c> without
+        /// the AvaloniaEdit folding manager.
+        /// </summary>
+        IReadOnlyList<SystemVerilogCore.Documents.VerilogFoldRegion>
+            SystemVerilogCore.Documents.IVerilogTextDocument.GetFoldRegions() => contractFoldRegions;
+
+        private readonly List<SystemVerilogCore.Documents.VerilogFoldRegion> contractFoldRegions = new();
 
         private readonly List<SystemVerilogCore.Documents.VerilogColorSpan> contractColorSpans = new();
 
