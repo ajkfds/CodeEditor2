@@ -11,7 +11,17 @@ namespace CodeEditor2.CodeEditor.Parser
         public DocumentParser(Data.TextFile textFile, ParseModeEnum parseMode, System.Threading.CancellationToken? token)
         {
             Document = new CodeDocument(textFile);
-            Document.CopyTextOnlyFrom(textFile.CodeDocument);
+
+            // The source buffer can be absent in a host that drives the parse
+            // itself: an instance wrapper (VerilogModuleInstance) delegates its
+            // CodeDocument to the source file, which the language server fills
+            // lazily. Copying from null used to throw a NullReferenceException and
+            // took the whole instance parse down; an empty document is enough to
+            // start from, because the parser fills it with the text it is given.
+            if (textFile.CodeDocument != null)
+            {
+                Document.CopyTextOnlyFrom(textFile.CodeDocument);
+            }
             ParseMode = parseMode;
             TextFile = textFile;
         }
