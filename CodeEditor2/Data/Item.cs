@@ -333,11 +333,12 @@ namespace CodeEditor2.Data
 
         public virtual void Remove()
         {
-            if (!Dispatcher.UIThread.CheckAccess())
-            {
-                Dispatcher.UIThread.Post(() => { Remove(); });
-                return;
-            }
+            // No UI-thread marshalling here: removing an item is a DATA change,
+            // and the data layer does not own a dispatcher (a host without one -
+            // the language server - would either deadlock or silently skip the
+            // removal). The UI is refreshed by the subscriber, which is what
+            // NotifyPresentationChanged announces; the editor's NavigatePanel
+            // marshals that onto its own thread.
             if (Parent != null)
             {
                 Parent.Items.TryRemove(Name);
