@@ -516,7 +516,14 @@ PlacementGravity = Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.Bo
         public void UpdateFoldings()
         {
             if (CodeDocument == null) return;
-            _foldingManager.UpdateFoldings(CodeDocument.Foldings.Foldings, -1);
+            // AvaloniaEdit requires the foldings ordered by start offset
+            // ("newFoldings must be sorted by start offset"). The parser records
+            // them in the order it walks the source, which is not necessarily
+            // sorted once a second pass (or an instance parse) has appended to the
+            // list, so order a copy here instead of trusting the caller.
+            List<NewFolding> foldings = new List<NewFolding>(CodeDocument.Foldings.Foldings);
+            foldings.Sort((x, y) => x.StartOffset.CompareTo(y.StartOffset));
+            _foldingManager.UpdateFoldings(foldings, -1);
         }
 
         private bool skipEvents = false;

@@ -605,8 +605,15 @@ namespace CodeEditor2.CodeEditor
                     newMarks = new List<CodeDrawStyle.MarkDetail>(document.Marks.marks);
                     Marks.marks = new List<CodeDrawStyle.MarkDetail>(document.Marks.marks);
                 }
+                // Sort BOTH sides: the copy below takes the source's order, and
+                // the foldings are handed to AvaloniaEdit's FoldingManager, which
+                // requires them ordered by start offset ("newFoldings must be
+                // sorted by start offset"). Sorting only the source left the
+                // destination unsorted, and the view then threw when it attached
+                // to the document.
                 document.Foldings.Foldings.Sort((x, y) => { return x.StartOffset - y.StartOffset; });
                 Foldings.Foldings = new List<NewFolding>(document.Foldings.Foldings);
+                Foldings.Foldings.Sort((x, y) => { return x.StartOffset - y.StartOffset; });
 
                 ComputeChangedRegion(oldLineInformation, TextColors.LineInformation, oldMarks, newMarks, oldFoldings, Foldings.Foldings);
             }
