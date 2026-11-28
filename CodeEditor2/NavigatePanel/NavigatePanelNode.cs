@@ -4,6 +4,7 @@ using Avalonia.Threading;
 using CodeEditor2.Data;
 using CodeEditor2.Tools;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using static System.Net.Mime.MediaTypeNames;
@@ -119,6 +120,51 @@ namespace CodeEditor2.NavigatePanel
         public virtual async Task UpdateAsync()
         {
             return;
+        }
+
+        /// <summary>
+        /// Rebuilds this node's children from its item's parse result.
+        ///
+        /// <para>
+        /// <b>Why this lives on the node.</b> The tree's CONTENT is decided by
+        /// <see cref="SystemVerilogCore.Tree.VerilogTreeBuilder"/> (which children
+        /// a file has, which instantiation becomes which node, when an existing
+        /// node can be reused), but <b>applying</b> it is a presentation concern:
+        /// the nodes are UI objects, they hold expansion / selection state, and
+        /// they only exist on the UI thread. The data layer therefore only
+        /// <b>announces</b> that an item changed
+        /// (<see cref="Item.PresentationChanged"/>), and this method is what turns
+        /// that announcement into a rebuilt subtree - the same split the language
+        /// server uses when it answers <c>rtl/hierarchy</c> from
+        /// <see cref="SystemVerilogCore.Data.VerilogItem"/>.
+        /// </para>
+        ///
+        /// <para>
+        /// It used to be <c>VerilogCommon.Updater</c>, which wrote straight into
+        /// <c>Item.Items</c> from the data layer - the reverse direction, and the
+        /// reason <c>Item.Items</c> ended up holding both the item tree and the
+        /// instance hierarchy.
+        /// </para>
+        /// </summary>
+        /// <param name="nodes">The children the builder produced, in display order.</param>
+        public virtual void ReplaceChildNodes(IEnumerable<NavigatePanelNode> nodes)
+        {
+            List<NavigatePanelNode> previous = Nodes.OfType<NavigatePanelNode>().ToList();
+            Nodes.Clear();
+            foreach (NavigatePanelNode node in nodes)
+            {
+                if (node == null) continue;
+                Nodes.Add(node);
+            }
+
+            // The replaced nodes are presentation objects; releasing them detaches
+            // their data-layer subscriptions so a discarded subtree cannot keep
+            // repainting itself.
+            foreach (NavigatePanelNode node in previous)
+            {
+                if (Nodes.Contains(node)) continue;
+                node.Dispose();
+            }
         }
 
         public virtual void UpdateVisual()
