@@ -126,6 +126,53 @@ namespace CodeEditor2.Data
         /// </summary>
         private SystemVerilogCore.Projects.IVerilogItemTree ProjectItemTreeInstance =>
             projectItemTree ??= new ProjectItemTree(this);
+
+        /// <summary>
+        /// The UI-free item tree of this project: the tree the parser and the
+        /// hierarchy rules operate on.
+        ///
+        /// <para>
+        /// <b>Why the editor needs one.</b> The hierarchy's CONTENT - which
+        /// children a file has, which instantiation becomes which node, when an
+        /// existing node can be reused - is decided by
+        /// <see cref="SystemVerilogCore.Data.VerilogTreeBuilder"/> and applied by
+        /// <see cref="SystemVerilogCore.Data.VerilogTreeUpdater"/>, both of which
+        /// work on <see cref="SystemVerilogCore.Data.VerilogItem"/>. The editor's
+        /// own <see cref="Item"/> tree cannot serve as that input (it is a
+        /// different type), so the project keeps the UI-free tree and each file
+        /// mirrors its children into its own <see cref="Item.Items"/> for the
+        /// UI (see <c>VerilogFile.UpdateAsync</c>).
+        /// </para>
+        ///
+        /// <para>
+        /// This is the same tree the language server builds, so both hosts now
+        /// walk one structure instead of two implementations of the same rules.
+        /// </para>
+        /// </summary>
+        public SystemVerilogCore.Data.VerilogItemProject VerilogTree { get; } = new();
+
+        /// <summary>
+        /// Points <see cref="VerilogTree"/> at this project, so the parser and
+        /// the include resolution find the same settings and root the editor
+        /// uses. Called once the root path is known.
+        /// </summary>
+        public void SyncVerilogTree()
+        {
+            VerilogTree.Name = Name;
+            VerilogTree.RootPath = RootPath;
+            foreach (ProjectProperty property in ProjectProperties.Values)
+            {
+                if (property is SystemVerilogCore.Projects.IVerilogProjectSettings settings)
+                {
+                    VerilogTree.Settings = settings;
+                    break;
+                }
+            }
+            VerilogTree.ProjectResolver = name =>
+                Global.Projects.TryGetValue(name, out Project? found) ? found.VerilogTree : null;
+            VerilogTree.Log = LogSink;
+            VerilogTree.IncludeFileFactory = IncludeFileFactoryFactory?.Invoke(this);
+        }
         /// <summary>
         /// Root folder the project's relative paths are resolved against.
         /// </summary>
