@@ -45,6 +45,54 @@ namespace CodeEditor2.NavigatePanel
         }
 
         /// <summary>
+        /// Creates a node over a UI-free tree item
+        /// (<see cref="SystemVerilogCore.Data.VerilogItem"/>) instead of an
+        /// editor <see cref="Item"/>.
+        ///
+        /// <para>
+        /// <b>Why both kinds exist.</b> A file is an editor <see cref="Item"/>
+        /// (it owns the buffer, the dirty state and the save / reload cycle), but
+        /// an instance does not have to be: everything the hierarchy needs from
+        /// it - its name, its parse result, its children, its instantiation - is
+        /// on <see cref="SystemVerilogCore.Data.VerilogItem"/>, which the
+        /// language server already builds. Letting a node hold either one is what
+        /// lets the instance nodes stop being editor items without changing how
+        /// a file node works.
+        /// </para>
+        ///
+        /// <para>
+        /// The two are unrelated types (C# has single inheritance and
+        /// <c>Item</c> already derives from nothing this assembly controls), so
+        /// a node holds exactly one of them and
+        /// <see cref="Item"/> / <see cref="VerilogItem"/> answer which.
+        /// </para>
+        /// </summary>
+        public NavigatePanelNode(SystemVerilogCore.Data.VerilogItem item)
+        {
+            verilogItemRef = new WeakReference<SystemVerilogCore.Data.VerilogItem>(item);
+            // Same split as the Item path: the data layer only announces the
+            // change; marshalling to the UI thread is this node's job.
+            item.PresentationChanged += OnVerilogItemPresentationChanged;
+        }
+
+        /// <summary>
+        /// Handles <see cref="SystemVerilogCore.Data.VerilogItem.PresentationChanged"/>:
+        /// repaints this node on the UI thread. Uses Post (not Invoke) so a
+        /// background parse thread is never blocked on the UI thread.
+        /// </summary>
+        private void OnVerilogItemPresentationChanged(SystemVerilogCore.Data.VerilogItem item)
+        {
+            if (Dispatcher.UIThread.CheckAccess())
+            {
+                UpdateVisual();
+            }
+            else
+            {
+                Dispatcher.UIThread.Post(UpdateVisual);
+            }
+        }
+
+        /// <summary>
         /// Handles <see cref="Data.TextFile.HierarchicalRefreshRequested"/>:
         /// refreshes the visible part of the node tree on the UI thread.
         /// </summary>
@@ -91,6 +139,40 @@ namespace CodeEditor2.NavigatePanel
                 return ret;
             }
         }
+
+        /// <summary>
+        /// The UI-free tree item this node stands for, when the node was built
+        /// over one instead of an editor <see cref="Item"/>.
+        ///
+        /// <para>
+        /// Held weakly for the same reason as <see cref="Item"/>: a removed
+        /// subtree must not be kept alive by a node that is no longer shown.
+        /// </para>
+        ///
+        /// <para>
+        /// A node has exactly one of <see cref="Item"/> / <see cref="VerilogItem"/>:
+        /// a file is an editor item, an instance is a
+        /// <see cref="SystemVerilogCore.Data.VerilogInstanceItem"/>.
+        /// </para>
+        /// </summary>
+        private WeakReference<SystemVerilogCore.Data.VerilogItem>? verilogItemRef;
+        public SystemVerilogCore.Data.VerilogItem? VerilogItem
+        {
+            get
+            {
+                SystemVerilogCore.Data.VerilogItem? ret;
+                if (verilogItemRef == null) return null;
+                if (!verilogItemRef.TryGetTarget(out ret)) return null;
+                return ret;
+            }
+        }
+
+        /// <summary>
+        /// True once the data item behind this node is gone or removed, so the
+        /// caller can drop the node. Answers for whichever kind the node holds.
+        /// </summary>
+        public bool IsDataItemGone =>
+            Item?.IsDeleted ?? (VerilogItem == null || VerilogItem.IsDeleted);
 
         public static Action<NavigatePanelNode>? NavigatePanelNodeCreated;
 
@@ -173,7 +255,7 @@ namespace CodeEditor2.NavigatePanel
 
         public virtual void Dispose()
         {
-            // Detach from the data layer so a long-lived Item does not keep a
+            // Detach from the data layer so a long-lived item does not keep a
             // discarded node alive through the event list.
             Item? item = Item;
             if (item != null)
@@ -183,6 +265,14 @@ namespace CodeEditor2.NavigatePanel
                 {
                     textFile.HierarchicalRefreshRequested -= OnHierarchicalRefreshRequested;
                 }
+            }
+
+            // Same for the UI-free tree item: an instance node holds one of
+            // these instead of an editor Item.
+            SystemVerilogCore.Data.VerilogItem? verilogItem = VerilogItem;
+            if (verilogItem != null)
+            {
+                verilogItem.PresentationChanged -= OnVerilogItemPresentationChanged;
             }
         }
 
@@ -278,8 +368,9 @@ namespace CodeEditor2.NavigatePanel
         }
         public override void OnSelected()
         {
-            Item? item = Item;
-            if (item == null || item.IsDeleted)
+            // A node holds an editor Item (a file / folder) or a UI-free tree
+            // item (an instance); either being gone means the node is stale.
+            if (IsDataItemGone)
             {
                 Controller.NavigatePanel.RemoveNodePost(this);
                 return;
