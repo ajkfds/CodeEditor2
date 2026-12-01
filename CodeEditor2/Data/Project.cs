@@ -624,6 +624,24 @@ namespace CodeEditor2.Data
         {
         }
 
+        /// <summary>
+        /// True when <paramref name="path"/> is a project settings file
+        /// (<c>.setup.yaml</c>).
+        /// </summary>
+        /// <remarks>
+        /// Matched by name rather than by path: the settings file lives at the
+        /// project root, but the watcher also sees nested files and the check is
+        /// only ever asked about a change the watcher reported.
+        /// </remarks>
+        private static bool IsSetupFilePath(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            return string.Equals(
+                System.IO.Path.GetFileName(path),
+                SystemVerilogCore.Verilog.VerilogProjectSettings.SetupFileName,
+                StringComparison.OrdinalIgnoreCase);
+        }
+
 
         private void FileChanged(object? state)
         {
@@ -632,6 +650,16 @@ namespace CodeEditor2.Data
 
             try
             {
+                // The settings file is not a source file: it changes what the next
+                // parse means (severities, system task tables), so it is re-read
+                // here instead of being handed to PostStatusCheck.
+                if (IsSetupFilePath(filePath))
+                {
+                    Controller.AppendLog(filePath + " changed");
+                    LoadSetupFile();
+                    return;
+                }
+
                 Controller.AppendLog(filePath + " changed");
                 string relativePath = GetRelativePath(filePath);
                 Data.File? file = GetItem(relativePath) as Data.File;
