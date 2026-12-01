@@ -332,6 +332,17 @@ namespace CodeEditor2.Data
                 this.ProjectProperties.Clear();
                 foreach (var projectProperty in project.ProjectProperties)
                 {
+                    // Settings that live in .setup.yaml are NOT written here as
+                    // well: one value in two files is how they drift apart. The
+                    // file sits next to the sources, so it is what a checkout
+                    // carries and what the VS Code host (which has no solution
+                    // file) reads.
+                    //
+                    // Properties without a .setup.yaml form (another plugin's own
+                    // settings) are still written here, so nothing loses its
+                    // storage.
+                    if (projectProperty.Value is SystemVerilogCore.Projects.IVerilogSetupFileSettings) continue;
+
                     this.ProjectProperties.Add(projectProperty.Key, projectProperty.Value.CreateSetup());
                 }
             }
