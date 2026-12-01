@@ -44,6 +44,11 @@ namespace CodeEditor2.Setups
                 System.Text.Json.JsonSerializer.Serialize(file, this, options);
             }
 
+            // .setup.yaml is the primary form: write each project's settings next
+            // to its sources so the workspace carries its configuration with it
+            // (and the VS Code host, which has no solution file, reads the same
+            // values).
+            Project.SaveSetupFiles();
         }
         public async Task LoadSetup(string path)
         {

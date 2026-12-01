@@ -217,6 +217,71 @@ namespace CodeEditor2.Data
             return setup;
         }
 
+        /// <summary>
+        /// Writes every project's settings to <c>.setup.yaml</c> in its root.
+        /// </summary>
+        /// <remarks>
+        /// <para>
+        /// <c>.setup.yaml</c> is the primary form of the settings: the file lives
+        /// with the sources, so a workspace opened in the editor and the same
+        /// workspace opened in VS Code parse identically. The solution file keeps
+        /// its own copy for the editor's history / bookkeeping, but this is what a
+        /// checkout carries.
+        /// </para>
+        /// <para>
+        /// A project whose root is unknown (not yet loaded from disk) is skipped:
+        /// there is nowhere to write.
+        /// </para>
+        /// </remarks>
+        public static void SaveSetupFiles()
+        {
+            foreach (Project project in Global.Projects.Values)
+            {
+                if (string.IsNullOrEmpty(project.RootPath)) continue;
+                if (!System.IO.Directory.Exists(project.RootPath)) continue;
+
+                foreach (ProjectProperty property in project.ProjectProperties.Values)
+                {
+                    if (property is not SystemVerilogCore.Projects.IVerilogSetupFileSettings settings) continue;
+
+                    settings.SaveSetupFile(project.RootPath, out string? errorMessage);
+                    if (errorMessage != null)
+                    {
+                        project.LogSink?.WriteWarning(
+                            "setup: " + SystemVerilogCore.Verilog.VerilogProjectSettings.SetupFileName
+                            + ": " + errorMessage);
+                    }
+                    break;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Reads <c>.setup.yaml</c> from this project's root into its settings.
+        /// </summary>
+        /// <remarks>
+        /// Called once the root is known (at load), before the files are parsed, so
+        /// the first parse already uses the workspace's configuration.
+        /// </remarks>
+        public void LoadSetupFile()
+        {
+            if (string.IsNullOrEmpty(RootPath)) return;
+
+            foreach (ProjectProperty property in ProjectProperties.Values)
+            {
+                if (property is not SystemVerilogCore.Projects.IVerilogSetupFileSettings settings) continue;
+
+                settings.LoadSetupFile(RootPath, out string? errorMessage);
+                if (errorMessage != null)
+                {
+                    LogSink?.WriteWarning(
+                        "setup: " + SystemVerilogCore.Verilog.VerilogProjectSettings.SetupFileName
+                        + ": " + errorMessage);
+                }
+                break;
+            }
+        }
+
         public FileClassify FileClassify { get; set; }
         public ParseRuleDefinition ParseRuleDefinition { get; set; }
         public ParseRule ParseRule { get; set; }
@@ -368,6 +433,14 @@ namespace CodeEditor2.Data
         {
             if (Created != null) Created(project, setup);
             //            project.startFileSystemWatcher();
+
+            // .setup.yaml is the primary form of the settings: read it before the
+            // first parse so the workspace's configuration applies from the start.
+            // A solution-file setup (the editor's history) has already been applied
+            // by ProjectProperty's constructor; the file wins because it is what a
+            // checkout carries.
+            project.LoadSetupFile();
+
             await project.UpdateAsync();
 //            await DataAccess.UpdateFieSystemInfoAsync(project);
         }
