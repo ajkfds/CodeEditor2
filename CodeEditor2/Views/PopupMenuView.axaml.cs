@@ -95,6 +95,21 @@ namespace CodeEditor2.Views
 
         public Action<PopupMenuItem?>? Selected;
 
+        /// <summary>
+        /// Shows or hides the filter text box of this popup.
+        /// <para>
+        /// The text box is a XAML-generated field (internal), so a host in
+        /// another assembly cannot reach it. This property is the public seam
+        /// for such a host: the LLM chat input reuses this popup for its own
+        /// autocomplete and hides the filter there.
+        /// </para>
+        /// </summary>
+        public bool IsFilterTextBoxVisible
+        {
+            get => TextBox0.IsVisible;
+            set => TextBox0.IsVisible = value;
+        }
+
 
         public void OnOpen(CancelEventArgs args)
         {

@@ -16,10 +16,24 @@ namespace CodeEditor2.Data
     /// </summary>
     public class ChatInputProject : Project
     {
+        /// <summary>
+        /// Root path of the throw-away project. It must be a resolvable
+        /// directory: <see cref="Project.GetAbsolutePath"/> builds a
+        /// <see cref="System.Uri"/> from it, and an empty string throws
+        /// <see cref="System.UriFormatException"/> during construction
+        /// (via FileClassify), which took the whole chat control down in a
+        /// host that has no project registered yet.
+        /// </summary>
+        private static string ResolveRootPath()
+        {
+            string current = System.Environment.CurrentDirectory;
+            return string.IsNullOrEmpty(current) ? System.IO.Path.GetTempPath() : current;
+        }
+
         [SetsRequiredMembers]
         public ChatInputProject()
             : base(name: "<chat_input>",
-                   rootPath: "",
+                   rootPath: ResolveRootPath(),
                    relativePath: "<chat_input>")
         { }
     }
